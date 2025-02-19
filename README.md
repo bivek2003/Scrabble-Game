@@ -12,7 +12,7 @@ Executable jar file(s) with all resources needed to run.
 ## src/ folder
 This contains your source code, organized into one or more packages.
 
-## doc/ folder
+## docs/ folder
 Includes all documentation other than this README
 
 ### Object design diagram
