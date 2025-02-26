@@ -78,15 +78,15 @@ jobs:
         command: "[ -f scorechecker.jar ]"
         timeout: 1
         max-score: 64
-    - name: solver.jar exists
-      id: solver-jar-exists
+    - name: README.md exists
+      id: readme-md-exists
       uses: classroom-resources/autograding-command-grader@v1
       with:
-        test-name: solver.jar exists
+        test-name: README.md exists
         setup-command: ''
-        command: "[ -f solver.jar ]"
+        command: "[ -f README.md ]"
         timeout: 1
-        max-score: 64
+        max-score: 1
     - name: Autograding Reporter
       uses: classroom-resources/autograding-grading-reporter@v1
       env:
@@ -97,5 +97,6 @@ jobs:
         JAVA-FILES-IN-PACKAGES-IN-SRC_RESULTS: "${{steps.java-files-in-packages-in-src.outputs.result}}"
         NO-COMMON-GENERATED-FILES-IN-THE-REPO_RESULTS: "${{steps.no-common-generated-files-in-the-repo.outputs.result}}"
         SCORECHECKER-JAR-EXISTS_RESULTS: "${{steps.scorechecker-jar-exists.outputs.result}}"
+        README-MD-EXISTS_RESULTS: "${{steps.readme-md-exists.outputs.result}}"
       with:
-        runners: solver-jar-exists,gitignore-exists,at-least-one-pdf-in-docs,at-least-1-java-file-in-src-not-necessarily-correctly-in-a-package,java-files-in-packages-in-src,no-common-generated-files-in-the-repo,scorechecker-jar-exists,solver-jar-exists
+        runners: solver-jar-exists,gitignore-exists,at-least-one-pdf-in-docs,at-least-1-java-file-in-src-not-necessarily-correctly-in-a-package,java-files-in-packages-in-src,no-common-generated-files-in-the-repo,scorechecker-jar-exists,readme-md-exists
