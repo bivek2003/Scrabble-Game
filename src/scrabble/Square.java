@@ -58,7 +58,11 @@ public class Square {
             }
         }
     }
-
+    public void setTile(char tile) {
+        this.tile = tile;
+        // When a tile is placed, the premium is considered used.
+        this.premium = null;
+    }
     public int getRow() { return row; }
     public int getCol() { return col; }
     public char getTile() { return tile; }
