@@ -18,43 +18,43 @@ public class ScrabbleTiles {
         letterFrequencies.put('*', 2);
 
         // Letters with value 1
-        letterValues.put('E', 1); letterFrequencies.put('E', 12);
-        letterValues.put('A', 1); letterFrequencies.put('A', 9);
-        letterValues.put('I', 1); letterFrequencies.put('I', 9);
-        letterValues.put('O', 1); letterFrequencies.put('O', 8);
-        letterValues.put('N', 1); letterFrequencies.put('N', 6);
-        letterValues.put('R', 1); letterFrequencies.put('R', 6);
-        letterValues.put('T', 1); letterFrequencies.put('T', 6);
-        letterValues.put('L', 1); letterFrequencies.put('L', 4);
-        letterValues.put('S', 1); letterFrequencies.put('S', 4);
-        letterValues.put('U', 1); letterFrequencies.put('U', 4);
+        letterValues.put('e', 1); letterFrequencies.put('r', 12);
+        letterValues.put('a', 1); letterFrequencies.put('a', 9);
+        letterValues.put('i', 1); letterFrequencies.put('i', 9);
+        letterValues.put('o', 1); letterFrequencies.put('o', 8);
+        letterValues.put('n', 1); letterFrequencies.put('n', 6);
+        letterValues.put('r', 1); letterFrequencies.put('r', 6);
+        letterValues.put('t', 1); letterFrequencies.put('t', 6);
+        letterValues.put('l', 1); letterFrequencies.put('l', 4);
+        letterValues.put('s', 1); letterFrequencies.put('s', 4);
+        letterValues.put('u', 1); letterFrequencies.put('u', 4);
 
         // Letters with value 2
-        letterValues.put('D', 2); letterFrequencies.put('D', 4);
-        letterValues.put('G', 2); letterFrequencies.put('G', 3);
+        letterValues.put('d', 2); letterFrequencies.put('d', 4);
+        letterValues.put('g', 2); letterFrequencies.put('g', 3);
 
         // Letters with value 3
-        letterValues.put('B', 3); letterFrequencies.put('B', 2);
-        letterValues.put('C', 3); letterFrequencies.put('C', 2);
-        letterValues.put('M', 3); letterFrequencies.put('M', 2);
-        letterValues.put('P', 3); letterFrequencies.put('P', 2);
+        letterValues.put('b', 3); letterFrequencies.put('b', 2);
+        letterValues.put('c', 3); letterFrequencies.put('c', 2);
+        letterValues.put('m', 3); letterFrequencies.put('m', 2);
+        letterValues.put('p', 3); letterFrequencies.put('p', 2);
 
         // Letters with value 4
-        letterValues.put('F', 4); letterFrequencies.put('F', 2);
-        letterValues.put('H', 4); letterFrequencies.put('H', 2);
-        letterValues.put('V', 4); letterFrequencies.put('V', 2);
-        letterValues.put('W', 4); letterFrequencies.put('W', 2);
-        letterValues.put('Y', 4); letterFrequencies.put('Y', 2);
+        letterValues.put('f', 4); letterFrequencies.put('f', 2);
+        letterValues.put('h', 4); letterFrequencies.put('h', 2);
+        letterValues.put('v', 4); letterFrequencies.put('v', 2);
+        letterValues.put('w', 4); letterFrequencies.put('w', 2);
+        letterValues.put('y', 4); letterFrequencies.put('y', 2);
 
         // Letter with value 5
-        letterValues.put('K', 5); letterFrequencies.put('K', 1);
+        letterValues.put('k', 5); letterFrequencies.put('k', 1);
 
         // Letters with value 8
-        letterValues.put('J', 8); letterFrequencies.put('J', 1);
-        letterValues.put('X', 8); letterFrequencies.put('X', 1);
+        letterValues.put('j', 8); letterFrequencies.put('j', 1);
+        letterValues.put('x', 8); letterFrequencies.put('x', 1);
 
         // Letters with value 10
-        letterValues.put('Q', 10); letterFrequencies.put('Q', 1);
-        letterValues.put('Z', 10); letterFrequencies.put('Z', 1);
+        letterValues.put('q', 10); letterFrequencies.put('q', 1);
+        letterValues.put('z', 10); letterFrequencies.put('z', 1);
     }
 }

@@ -58,6 +58,7 @@ public class Square {
             }
         }
     }
+    // Inside class Square in package scrabble:
     public void setTile(char tile) {
         this.tile = tile;
         // When a tile is placed, the premium is considered used.

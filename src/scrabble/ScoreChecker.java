@@ -7,10 +7,12 @@ import java.util.Scanner;
  **/
 public class ScoreChecker {
     public static void main(String[] args) {
-        if(args.length!=1){
-            System.err.println("Usage: No dictionary file loaded");
-        }
-        String word = args[0];
+//        if(args.length!=1){
+//            System.err.println("Usage: No dictionary file loaded");
+//        }
+//        String word = args[0];
+        String word = "sowpods.txt";
+
         try {
             DictionaryManager dictionaryManager = new DictionaryManager("./dictionaries_and_examples/"+word);
             Scanner sc = new Scanner(System.in);

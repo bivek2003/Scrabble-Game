@@ -12,7 +12,7 @@ public class ValidMove {
         for (int i = 0; i < original.size(); i++) {
             for (int j = 0; j < original.size(); j++) {
                 Square orig = original.grid[i][j];
-                Square res  = result.grid[i][j];
+                Square res = result.grid[i][j];
                 // (a) A tile that was on the original must remain.
                 if (orig.hasTile() && !res.hasTile()) {
                     System.out.println("Incompatible boards: tile removed at (" + i + ", " + j + ")");
@@ -88,7 +88,7 @@ public class ValidMove {
             for (Map.Entry<List<Integer>, Character> entry : played.entrySet()) {
                 int i = entry.getKey().get(0);
                 int j = entry.getKey().get(1);
-                int[][] dirs = { {-1,0}, {1,0}, {0,-1}, {0,1} };
+                int[][] dirs = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
                 for (int[] d : dirs) {
                     int ni = i + d[0], nj = j + d[1];
                     if (ni >= 0 && ni < original.size() && nj >= 0 && nj < original.size()) {
@@ -108,8 +108,8 @@ public class ValidMove {
         // 5. Determine the main direction of play.
         // (All played tiles must lie in a straight line.)
         List<List<Integer>> positions = new ArrayList<>(played.keySet());
-        boolean horizontal = positions.stream().allMatch(pos -> pos.get(0).equals(positions.get(0).get(0)));
-        boolean vertical   = positions.stream().allMatch(pos -> pos.get(1).equals(positions.get(0).get(1)));
+        boolean horizontal = positions.stream().allMatch(pos -> pos.getFirst().equals(positions.getFirst().getFirst()));
+        boolean vertical = positions.stream().allMatch(pos -> pos.get(1).equals(positions.getFirst().get(1)));
         if (!horizontal && !vertical) {
             System.out.println("play is not legal");
             return;
@@ -194,17 +194,23 @@ public class ValidMove {
 
         // 8. Validate that all formed words are legal.
         // (main word and each cross word must be valid)
+
         if (!isWord(mainWord)) {
             System.out.println("play is not legal");
             return;
         }
+        StringBuilder sb = new StringBuilder();
         for (String w : crossWords) {
-            if (!isWord(w)) {
-                System.out.println("play is not legal");
-                return;
-            }
+//            if (!isWord(w)) {
+//                System.out.println("play is not legal");
+//                return;
+//            }
+            sb.append(w);
         }
-
+        if (!isWord(sb.toString().toLowerCase())) {
+            System.out.println("play is not legal");
+            return;
+        }
         // 9. Final decision: move is legal only if connected.
         if (connected) {
             int totalScore = mainScore + crossScoreTotal;
@@ -220,41 +226,67 @@ public class ValidMove {
         StringBuilder sb = new StringBuilder();
         int baseSum = 0;
         int wordMult = 1;
+
         for (int j = startCol; j <= endCol; j++) {
             char letter = result.grid[row][j].hasTile() ? result.grid[row][j].getTile() : original.grid[row][j].getTile();
             sb.append(letter);
-            int base = ScrabbleTiles.letterValues.getOrDefault(Character.toUpperCase(letter), 0);
-            // For scoring, use the base value regardless of letter-multiplier premiums.
-            baseSum += base;
-            // If the tile was newly played and the premium is a word multiplier, apply it.
+            int base = Character.isUpperCase(letter) ? 0 : ScrabbleTiles.letterValues.getOrDefault(letter, 0);
+            int letterMult = 1;  // Reset letter multiplier per tile
+
             if (played.containsKey(Arrays.asList(row, j))) {
                 String prem = original.grid[row][j].getPremium();
+
+                // Apply **word multiplier** if the premium matches `[23]\.`
                 if (prem != null && prem.matches("[23]\\.")) {
                     wordMult *= (prem.charAt(0) - '0');
                 }
+
+                // Apply **letter multiplier** if the premium matches `\.[23]`
+                if (prem != null && prem.matches("\\.[23]")) {
+                    letterMult = (prem.charAt(1) - '0');  // Convert character '2' or '3' to int 2 or 3
+                }
             }
+
+            baseSum += base * letterMult;  // Apply letter multiplier to the base score
         }
+
         return new WordResult(sb.toString(), baseSum * wordMult);
     }
+
 
     private WordResult computeWordScoreVertical(int col, int startRow, int endRow, Board original, Board result, Map<List<Integer>, Character> played) {
         StringBuilder sb = new StringBuilder();
         int baseSum = 0;
         int wordMult = 1;
+
         for (int i = startRow; i <= endRow; i++) {
             char letter = result.grid[i][col].hasTile() ? result.grid[i][col].getTile() : original.grid[i][col].getTile();
             sb.append(letter);
-            int base = ScrabbleTiles.letterValues.getOrDefault(Character.toUpperCase(letter), 0);
-            baseSum += base;
+            int base = Character.isUpperCase(letter) ? 0 : ScrabbleTiles.letterValues.getOrDefault(letter, 0);
+
+            int letterMult = 1;  // Reset letter multiplier per tile
+
             if (played.containsKey(Arrays.asList(i, col))) {
                 String prem = original.grid[i][col].getPremium();
+
+                // Apply **word multiplier** if the premium matches `[23]\.`
                 if (prem != null && prem.matches("[23]\\.")) {
                     wordMult *= (prem.charAt(0) - '0');
                 }
+
+                // Apply **letter multiplier** if the premium matches `\.[23]`
+                if (prem != null && prem.matches("\\.[23]")) {
+                    letterMult = (prem.charAt(1) - '0');  // Convert character '2' or '3' to int 2 or 3
+                }
             }
+
+            baseSum += base * letterMult;  // Apply letter multiplier to the base score
         }
+
         return new WordResult(sb.toString(), baseSum * wordMult);
     }
+
+
 
     public boolean isWord(String word) {
         return DictionaryManager.isValidWord(word);
@@ -264,6 +296,7 @@ public class ValidMove {
     private static class WordResult {
         String word;
         int score;
+
         WordResult(String word, int score) {
             this.word = word;
             this.score = score;

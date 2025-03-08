@@ -17,7 +17,6 @@ public class Move {
     public Move(String word, int score, int start, int pos, boolean placementVertical, Board resultBoard) {
         this.word = word;
         this.score = score;
-        // For both orientations, we record the starting coordinates.
         this.startRow = start;
         this.startCol = pos;
         this.placementVertical = placementVertical;
