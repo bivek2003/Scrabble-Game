@@ -5,11 +5,13 @@ import java.util.*;
 public class Solver {
 
     public static void main(String[] args) throws Exception {
-//        if (args.length != 1) {
-//            System.err.println("Usage: java -jar solver.jar dictionaryFile");
-//            return;
-//        }
-        DictionaryManager dm = new DictionaryManager("./dictionaries_and_examples/sowpods.txt");
+        if(args.length!=1){
+            System.err.println("Usage: No dictionary file loaded");
+        }
+
+        String word = args[0];
+
+        DictionaryManager dictionaryManager = new DictionaryManager("./dictionaries_and_examples/"+word);
         Scanner sc = new Scanner(System.in);
         while (sc.hasNextLine()) {
             // Read board configuration: first non-empty line is board size.
