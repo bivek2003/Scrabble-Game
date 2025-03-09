@@ -1,11 +1,5 @@
 package scrabble;
 
-/**
- * Helper class representing a candidate move.
- * It stores the word played, its score, the starting board coordinates,
- * the orientation (placementVertical true = vertical; false = horizontal),
- * and the resulting board after the move.
- */
 public class Move {
     public String word;
     public int score;

@@ -6,12 +6,12 @@ import java.util.*;
  **/
 public class Board {
     public Square[][] grid;
-    private int size;
+    private final int size;
     public Board(int size) {
         this.grid = new Square[size][size];
         this.size = size;
     }
-    // The isOriginal flag tells the parser whether to save the bonus (if not overridden)
+
     public static Board parse(Scanner scanner, int size, boolean isOriginal) {
         Board board = new Board(size);
         for (int i = 0; i < size; i++) {

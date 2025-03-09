@@ -193,7 +193,6 @@ public class ValidMove {
         }
 
         // 8. Validate that all formed words are legal.
-        // (main word and each cross word must be valid)
 
         if (!isWord(mainWord)) {
             System.out.println("play is not legal");
@@ -201,10 +200,10 @@ public class ValidMove {
         }
         StringBuilder sb = new StringBuilder();
         for (String w : crossWords) {
-//            if (!isWord(w)) {
-//                System.out.println("play is not legal");
-//                return;
-//            }
+            if (!isWord(w)) {
+                System.out.println("play is not legal");
+                return;
+            }
             sb.append(w);
         }
         if (!isWord(sb.toString().toLowerCase())) {
@@ -262,25 +261,23 @@ public class ValidMove {
         for (int i = startRow; i <= endRow; i++) {
             char letter = result.grid[i][col].hasTile() ? result.grid[i][col].getTile() : original.grid[i][col].getTile();
             sb.append(letter);
-            int base = Character.isUpperCase(letter) ? 0 : ScrabbleTiles.letterValues.getOrDefault(letter, 0);
+            int base = Character.isUpperCase(letter) ? 0 : ScrabbleTiles.letterValues.getOrDefault(Character.toLowerCase(letter), 0); // Ensure lowercase lookup
 
-            int letterMult = 1;  // Reset letter multiplier per tile
+            int letterMult = 1;
+            String prem = original.grid[i][col].getPremium();
 
             if (played.containsKey(Arrays.asList(i, col))) {
-                String prem = original.grid[i][col].getPremium();
-
-                // Apply **word multiplier** if the premium matches `[23]\.`
-                if (prem != null && prem.matches("[23]\\.")) {
-                    wordMult *= (prem.charAt(0) - '0');
-                }
-
-                // Apply **letter multiplier** if the premium matches `\.[23]`
-                if (prem != null && prem.matches("\\.[23]")) {
-                    letterMult = (prem.charAt(1) - '0');  // Convert character '2' or '3' to int 2 or 3
+                // Apply letter multiplier only if the tile is newly placed
+                if (prem != null) {
+                    if (prem.matches("\\.[23]")) { // Letter multiplier (e.g., .2, .3)
+                        letterMult = prem.charAt(1) - '0';
+                    } else if (prem.matches("[23]\\.")) { // Word multiplier (e.g., 2., 3.)
+                        wordMult *= (prem.charAt(0) - '0');
+                    }
                 }
             }
 
-            baseSum += base * letterMult;  // Apply letter multiplier to the base score
+            baseSum += base * letterMult;
         }
 
         return new WordResult(sb.toString(), baseSum * wordMult);
