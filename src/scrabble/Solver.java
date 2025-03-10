@@ -13,8 +13,10 @@ import java.util.*;
 public class Solver {
 
     public static void main(String[] args) throws Exception {
-        // For testing we use a fixed dictionary file.
-        String word = "sowpods.txt";
+        if(args.length!=1){
+            System.err.println("Usage: No dictionary file loaded");
+        }
+        String word = args[0];
         DictionaryManager dictionaryManager = new DictionaryManager("./dictionaries_and_examples/" + word);
         Scanner sc = new Scanner(System.in);
         while (sc.hasNextLine()) {
@@ -65,14 +67,14 @@ public class Solver {
             if (c == '*') {
                 wildcardCount++;
             } else {
-                trayFreq.put(c, trayFreq.get(c));
+                trayFreq.put(c, trayFreq.getOrDefault(c, 0) + 1);
             }
         }
-
+        int trayLength = tray.length();
         // --- Vertical candidate moves ---
         for (int col = 0; col < boardSize; col++) {
             for (int startRow = 0; startRow < boardSize; startRow++) {
-                for (int len = 1; startRow + len <= boardSize; len++) {
+                for (int len = 1; startRow + len <= boardSize && len <= trayLength; len++) {
                     char[] pattern = new char[len];
                     boolean hasVariable = false;
                     // Build the pattern for this vertical segment.
@@ -118,7 +120,7 @@ public class Solver {
 
                         // Simulate move by copying the board and placing candidate letters.
                         Board candidateBoard = copyBoard(original);
-                        for (int r = 0; r < len; r++) {
+                        for (int r = 0; r < candidateWord.length(); r++) {
                             int row = startRow + r;
                             if (!original.grid[row][col].hasTile()) {
                                 candidateBoard.grid[row][col].setTile(candidateWord.charAt(r));
@@ -131,14 +133,11 @@ public class Solver {
                             continue;
 
                         // Evaluate move score using ScoreEvaluator (which internally uses ScoreChecker/ValidMove logic).
-                        int score = ScoreEvaluator.evaluateMove(original, candidateBoard);
+                        ScoreEvaluator.ScoreResult score = ScoreEvaluator.evaluateMove(original, candidateBoard);
                         // Add bingo bonus if all tray letters are used.
-                        if (cand.usedCount == tray.length()) {
-                            score += 50;
-                        }
-                        if (score > bestScore) {
-                            bestScore = score;
-                            bestMove = new Move(candidateWord, score, startRow, col, true, candidateBoard);
+                        if (score.score > bestScore) {
+                            bestScore = score.score;
+                            bestMove = new Move(score.formedWord, score.score, startRow, col, true, candidateBoard);
                         }
                     }
                 }
@@ -148,7 +147,7 @@ public class Solver {
         // --- Horizontal candidate moves ---
         for (int row = 0; row < boardSize; row++) {
             for (int startCol = 0; startCol < boardSize; startCol++) {
-                for (int len = 1; startCol + len <= boardSize; len++) {
+                for (int len = 1; startCol + len <= boardSize && len <= trayLength; len++) {
                     char[] pattern = new char[len];
                     boolean hasVariable = false;
                     // Build the pattern for this horizontal segment.
@@ -183,10 +182,10 @@ public class Solver {
                         }
                         candidates = filtered;
                     }
-                    // --- End new filtering
 
                     for (Candidate cand : candidates) {
                         String candidateWord = cand.word;
+
                         if (!DictionaryManager.isValidWord(candidateWord.toLowerCase()))
                             continue;
 
@@ -199,17 +198,10 @@ public class Solver {
                             }
                         }
 
-                        // Check connectivity.
-                        if (!isMoveConnected(original, candidateBoard))
-                            continue;
-
-                        int score = ScoreEvaluator.evaluateMove(original, candidateBoard);
-                        if (cand.usedCount == tray.length()) {
-                            score += 50;
-                        }
-                        if (score > bestScore) {
-                            bestScore = score;
-                            bestMove = new Move(candidateWord, score, row, startCol, false, candidateBoard);
+                        ScoreEvaluator.ScoreResult score = ScoreEvaluator.evaluateMove(original, candidateBoard);
+                        if (score.score > bestScore) {
+                            bestScore = score.score;
+                            bestMove = new Move(score.formedWord, score.score, row, startCol, false, candidateBoard);
                         }
                     }
                 }
@@ -222,7 +214,7 @@ public class Solver {
      * Recursively generates candidate words for a given pattern.
      * For positions marked '?' it substitutes letters from the tray (using trayFreq)
      * and also uses available wildcards to try any letter 'a'-'z'. Wildcard substitutions
-     * are appended as uppercase letters.
+     * are appended as lowercase letters.
      *
      * @param pattern       The board segment pattern (with '?' for empty cells)
      * @param index         Current index in the pattern.
@@ -235,6 +227,10 @@ public class Solver {
     static void generateCandidates(char[] pattern, int index, StringBuilder current,
                                    Map<Character, Integer> trayFreq, int wildcardCount,
                                    List<Candidate> candidates, int usedCount) {
+        // Pruning: if current prefix is non-empty and not a valid prefix, abort recursion.
+        if (!current.isEmpty() && !DictionaryManager.isValidPrefix(current.toString().toLowerCase())) {
+            return;
+        }
         if (index == pattern.length) {
             candidates.add(new Candidate(current.toString(), usedCount));
             return;
@@ -266,6 +262,7 @@ public class Solver {
             }
         }
     }
+
 
     // Helper class for candidate words.
     static class Candidate {
@@ -363,4 +360,5 @@ public class Solver {
             System.out.println();
         }
     }
+
 }
