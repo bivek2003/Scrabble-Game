@@ -3,26 +3,38 @@ package scrabble;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The {@code ScoreEvaluator} class is responsible for evaluating a move in a Scrabble game.
+ * It compares the original board with the candidate board, determines if the move is valid,
+ * calculates the score, and reconstructs the formed word.
+ * The class analyzes the newly placed tiles, identifies the word orientation (horizontal or vertical),
+ * and extracts the full word from the candidate board.
+ *
+ * @author Bivek Sharma Panthi
+ */
 public class ScoreEvaluator {
-    public static class ScoreResult {
-        public final boolean valid;
-        public final int score;
-        public final String formedWord;
 
-        public ScoreResult(boolean valid, int score, String formedWord) {
-            this.valid = valid;
-            this.score = score;
-            this.formedWord = formedWord;
-        }
+    /**
+     * A record representing the result of evaluating a move.
+     *
+     * @param valid      Indicates whether the move is valid.
+     * @param score      The score obtained from the move.
+     * @param formedWord The word that was formed as a result of the move.
+     */
+    public record ScoreResult(boolean valid, int score, String formedWord) {
     }
 
     /**
-     * Evaluates the candidate move by comparing the original and candidate boards.
-     * It determines the move orientation by finding which squares have changed and then
-     * reconstructs the full word from the candidate board.
+     * Evaluates a move by comparing the original board with the candidate board.
+     * It determines the word orientation and reconstructs the full word.
+     *
+     * @param original  The original state of the board before the move.
+     * @param candidate The candidate board after the move.
+     * @return A {@code ScoreResult} object containing move validity, score, and the formed word.
      */
     public static ScoreResult evaluateMove(Board original, Board candidate) {
-        int rawScore = new ValidMove().move(original, candidate);
+        int rawScore = new HumanSolver().move(original, candidate);
+        System.out.println(rawScore);
         boolean isValid = rawScore > 0;
         String formedWord = "Unknown";
 
@@ -33,24 +45,24 @@ public class ScoreEvaluator {
                 isValid = false;
             } else {
                 boolean horizontal;
-                int moveRow = newTiles.get(0)[0];
-                int moveCol = newTiles.get(0)[1];
+                int moveRow = newTiles.getFirst()[0];
+                int moveCol = newTiles.getFirst()[1];
 
                 // Check if all new tiles are in the same row or column
                 boolean sameRow = true;
                 boolean sameCol = true;
                 for (int[] pos : newTiles) {
-                    if (pos[0] != newTiles.get(0)[0]) {
+                    if (pos[0] != newTiles.getFirst()[0]) {
                         sameRow = false;
                     }
-                    if (pos[1] != newTiles.get(0)[1]) {
+                    if (pos[1] != newTiles.getFirst()[1]) {
                         sameCol = false;
                     }
                 }
                 if (sameRow) {
                     horizontal = true;
                     // For horizontal words, choose the leftmost new tile as the starting point
-                    moveCol = newTiles.get(0)[1];
+                    moveCol = newTiles.getFirst()[1];
                     for (int[] pos : newTiles) {
                         if (pos[1] < moveCol) {
                             moveCol = pos[1];
@@ -59,7 +71,7 @@ public class ScoreEvaluator {
                 } else if (sameCol) {
                     horizontal = false;
                     // For vertical words, choose the topmost new tile as the starting point
-                    moveRow = newTiles.get(0)[0];
+                    moveRow = newTiles.getFirst()[0];
                     for (int[] pos : newTiles) {
                         if (pos[0] < moveRow) {
                             moveRow = pos[0];
@@ -68,19 +80,13 @@ public class ScoreEvaluator {
                 } else {
                     // If tiles are not aligned, choose the first changed tile and decide
                     // based on which extension (horizontal or vertical) yields a longer word.
-                    int row = newTiles.get(0)[0];
-                    int col = newTiles.get(0)[1];
+                    int row = newTiles.getFirst()[0];
+                    int col = newTiles.getFirst()[1];
                     String horiz = getFullWord(candidate, row, col, true);
                     String vert = getFullWord(candidate, row, col, false);
-                    if (horiz.length() >= vert.length()) {
-                        horizontal = true;
-                        moveRow = row;
-                        moveCol = col;
-                    } else {
-                        horizontal = false;
-                        moveRow = row;
-                        moveCol = col;
-                    }
+                    horizontal = horiz.length() >= vert.length();
+                    moveRow = row;
+                    moveCol = col;
                 }
                 formedWord = getFullWord(candidate, moveRow, moveCol, horizontal);
             }
@@ -89,8 +95,12 @@ public class ScoreEvaluator {
     }
 
     /**
-     * Returns a list of positions [row, col] where the candidate board has a tile
-     * different from the original board.
+     * Identifies positions where the candidate board differs from the original board.
+     * These positions indicate newly placed tiles.
+     *
+     * @param original  The original board state.
+     * @param candidate The candidate board state.
+     * @return A list of positions ({@code [row, col]}) where new tiles have been placed.
      */
     private static List<int[]> getNewTiles(Board original, Board candidate) {
         List<int[]> newTiles = new ArrayList<>();
@@ -106,8 +116,13 @@ public class ScoreEvaluator {
     }
 
     /**
-     * Reconstructs the full word from the candidate board starting at (row, col) in the given direction.
-     * This scan picks up both newly placed and forced (already existing) letters.
+     * Extracts the full word from the candidate board starting at the given position in a specified direction.
+     *
+     * @param board      The board state after the move.
+     * @param row        The row index of the starting tile.
+     * @param col        The column index of the starting tile.
+     * @param horizontal {@code true} if the word is horizontal, {@code false} if vertical.
+     * @return The full word formed at the given position.
      */
     private static String getFullWord(Board board, int row, int col, boolean horizontal) {
         if (horizontal) {

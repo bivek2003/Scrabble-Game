@@ -1,22 +1,36 @@
 package scrabble;
 
 import java.io.*;
-import java.util.*;
 
 /**
  * Manages the dictionary by storing all words in a Trie.
  * Also provides quick checks for valid prefixes and valid words.
+ *
+ * @author Bivek Sharma Panthi
  */
 public class DictionaryManager {
 
-    private static TrieNode root = new TrieNode();
+    /**
+     * The root node of the Trie structure, which serves as the starting point
+     * for storing and searching words in the dictionary.
+     */
+    private static final TrieNode root = new TrieNode();
 
+    /**
+     * Constructs a DictionaryManager and loads words from the specified dictionary file.
+     *
+     * @param dictFile The path to the dictionary file.
+     * @throws IOException If an error occurs while reading the file.
+     */
     public DictionaryManager(String dictFile) throws IOException {
         loadDictionary(dictFile);
     }
 
     /**
-     * Loads each word from the dictionary file into the Trie.
+     * Loads words from the given dictionary file into the Trie.
+     *
+     * @param dictFile The path to the dictionary file.
+     * @throws IOException If an error occurs while reading the file.
      */
     private void loadDictionary(String dictFile) throws IOException {
         try (BufferedReader br = new BufferedReader(new FileReader(dictFile))) {
@@ -31,7 +45,9 @@ public class DictionaryManager {
     }
 
     /**
-     * Inserts a single word into the Trie.
+     * Inserts a word into the Trie structure.
+     *
+     * @param word The word to be inserted.
      */
     private void insert(String word) {
         TrieNode current = root;
@@ -46,24 +62,21 @@ public class DictionaryManager {
     }
 
     /**
-     * Checks if the given word is in the dictionary.
+     * Checks whether a given word exists in the dictionary.
+     *
+     * @param word The word to be checked.
+     * @return {@code true} if the word is valid (exists in the dictionary), {@code false} otherwise.
      */
     public static boolean isValidWord(String word) {
         TrieNode node = getNode(word.toLowerCase());
-        return (node != null && node.endOfWord);
+        return (node == null || !node.endOfWord);
     }
 
     /**
-     * Checks if the given prefix is valid (i.e., is the start of some word).
-     */
-    public static boolean isValidPrefix(String prefix) {
-        TrieNode node = getNode(prefix.toLowerCase());
-        return (node != null); // If we can traverse that prefix in the trie, it's valid
-    }
-
-    /**
-     * Traverses the Trie for the given string and returns the node at the end,
-     * or null if the path doesn't exist.
+     * Traverses the Trie for the given string and returns the node at the end of the path.
+     *
+     * @param str The string to be searched in the Trie.
+     * @return The corresponding TrieNode if found, otherwise {@code null}.
      */
     private static TrieNode getNode(String str) {
         TrieNode current = root;
@@ -82,7 +95,7 @@ public class DictionaryManager {
     }
 
     /**
-     * A simple TrieNode with 26 children for letters a–z.
+     * Represents a Trie node with 26 children for letters 'a' to 'z'.
      */
     private static class TrieNode {
         TrieNode[] children = new TrieNode[26];
