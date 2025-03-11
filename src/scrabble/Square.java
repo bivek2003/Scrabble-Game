@@ -9,7 +9,7 @@ public class Square {
     private int col;
     // For the original board, we want to store the bonus (even if later a tile is played)
     private String originalPremium;
-
+    private boolean premiumUsed;
     public Square(String token, int row, int col, boolean isOriginal) {
         this.row = row;
         this.col = col;
@@ -63,6 +63,13 @@ public class Square {
         this.tile = tile;
         // When a tile is placed, the premium is considered used.
         this.premium = null;
+    }
+    public boolean isPremiumActive() {
+        return !premiumUsed;
+    }
+
+    public void usePremium() {
+        premiumUsed = true;
     }
     public int getRow() { return row; }
     public int getCol() { return col; }

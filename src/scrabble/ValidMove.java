@@ -155,7 +155,6 @@ public class ValidMove {
                 }
             }
         }
-
         return totalScore;
     }
 
@@ -260,7 +259,6 @@ public class ValidMove {
                 wordScore += letterScore;
             }
         }
-
         return wordScore * wordMultiplier;
     }
 }

@@ -4,6 +4,7 @@ import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.SnapshotParameters;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -13,6 +14,8 @@ import javafx.scene.input.TransferMode;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.scene.text.Text;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
@@ -50,7 +53,10 @@ public class ScrabbleGame extends Application {
     private int computerScore = 0;
     private boolean humanTurn = true;
     private boolean isFirstMove = true;
-
+    private final String SHUFFLE_COLOR = "#FFA726";
+    private final String RESET_COLOR = "#8D6E63";
+    private Button shuffleButton;
+    private Button resetButton;
     // Track placed tiles (row,col -> tile)
     private final Map<String, Character> placedTiles = new HashMap<>();
 
@@ -134,34 +140,41 @@ public class ScrabbleGame extends Application {
                         success = true;
                     }
                 }
+                updateButtonStates();
                 event.setDropCompleted(success);
                 event.consume();
             });
 
-            // Control buttons
-            HBox buttonBox = new HBox(10);
+            VBox buttonBox = new VBox(10);
             buttonBox.setAlignment(Pos.CENTER);
+            buttonBox.setPadding(new Insets(10, 0, 10, 0));  // Top/bottom padding
 
-            Button shuffleButton = new Button("Shuffle");
+            // First row of buttons
+            HBox firstRow = new HBox(10);
+            firstRow.setAlignment(Pos.CENTER);
+            shuffleButton = createStyledButton("Shuffle", SHUFFLE_COLOR);
+            resetButton = createStyledButton("Reset", RESET_COLOR);
+            Button resignButton = createStyledButton("Resign", "#EF5350");
+            firstRow.getChildren().addAll(shuffleButton, resetButton, resignButton);
+
+            // Second row of buttons (after line break)
+            HBox secondRow = new HBox(10);
+            secondRow.setAlignment(Pos.CENTER);
+            Button skipButton = createStyledButton("Skip", "#26A69A");
+            Button swapButton = createStyledButton("Swap", "#7E57C2");
+            Button submitButton = createStyledButton("Submit", "#66BB6A");
+            secondRow.getChildren().addAll(skipButton, swapButton, submitButton);
+
+            buttonBox.getChildren().addAll(firstRow, secondRow);
+            // Add event handlers
             shuffleButton.setOnAction(e -> handleShuffle());
-
-            Button resetButton = new Button("Reset");
             resetButton.setOnAction(e -> handleReset());
-
-            Button resignButton = new Button("Resign");
             resignButton.setOnAction(e -> handleResign());
-
-            Button skipButton = new Button("Skip");
             skipButton.setOnAction(e -> handleSkip());
-
-            Button swapButton = new Button("Swap");
             swapButton.setOnAction(e -> handleSwap());
-
-            Button submitButton = new Button("Submit");
             submitButton.setOnAction(e -> handlePlayWord());
 
-            buttonBox.getChildren().addAll(shuffleButton, resetButton, resignButton, skipButton, swapButton, submitButton);
-
+            updateButtonStates();
             // --- Right: Human image + label, AI image + label, plus computer tray if desired ---
 
             // 4) Insert the human image + name
@@ -169,7 +182,7 @@ public class ScrabbleGame extends Application {
             ImageView humanView = new ImageView(humanImage);
             humanView.setFitWidth(50);  // Adjust width
             humanView.setFitHeight(50);
-            Label humanNameLabel = new Label("Human");
+            Label humanNameLabel = new Label("Human:");
             humanNameLabel.setFont(Font.font("Arial", 18));
             humanScoreLabel = new Label("0"); // Initial score
             humanScoreLabel.setFont(Font.font("Arial", 18));
@@ -182,7 +195,7 @@ public class ScrabbleGame extends Application {
             ImageView aiView = new ImageView(aiImage);
             aiView.setFitWidth(60);
             aiView.setFitHeight(50);
-            Label computerNameLabel = new Label("AI");
+            Label computerNameLabel = new Label("AI:");
             computerNameLabel.setFont(Font.font("Arial", 18));
             computerScoreLabel = new Label("0"); // Initial score
             computerScoreLabel.setFont(Font.font("Arial", 18));
@@ -218,12 +231,65 @@ public class ScrabbleGame extends Application {
             ex.printStackTrace();
         }
     }
+    private void updateButtonStates() {
+        boolean trayFull = humanTray.size() == 7;
 
-    // ----------------------------
-    // Board initialization, build, tile label creation, tray refresh, etc.
-    // remain the same as your previous code.
-    // Just with the bigger squares and tile font size as you prefer.
-    // ----------------------------
+        // Enable/disable buttons
+        shuffleButton.setDisable(!trayFull);
+        resetButton.setDisable(!trayFull);
+
+        // Update visual style
+        String disabledStyle = "-fx-opacity: 0.5; -fx-cursor: default;";
+        if (trayFull) {
+            shuffleButton.setStyle(createBaseStyle(SHUFFLE_COLOR));
+            resetButton.setStyle(createBaseStyle(RESET_COLOR));
+        } else {
+            shuffleButton.setStyle(createBaseStyle(SHUFFLE_COLOR) + disabledStyle);
+            resetButton.setStyle(createBaseStyle(RESET_COLOR) + disabledStyle);
+        }
+    }
+    private String createBaseStyle(String color) {
+        return "-fx-background-color: " + color + ";" +
+                "-fx-text-fill: white;" +
+                "-fx-font-size: 14px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-padding: 10 20;" +
+                "-fx-background-radius: 15;" +
+                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 5, 0, 0, 1);" +
+                "-fx-cursor: hand;";
+    }
+    private Button createStyledButton(String text, String color) {
+        Button btn = new Button(text);
+        String baseStyle = "-fx-background-color: " + color + ";" +
+                "-fx-text-fill: white;" +
+                "-fx-font-size: 14px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-padding: 10 20;" +
+                "-fx-background-radius: 15;" +
+                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 5, 0, 0, 1);" +
+                "-fx-cursor: hand;";  // Cursor style here
+
+        btn.setStyle(baseStyle);
+        btn.setStyle(createBaseStyle(color));
+
+        // Hover effect
+        btn.setOnMouseEntered(e -> btn.setStyle(baseStyle +
+                "-fx-background-color: derive(" + color + ", -20%);" +
+                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 7, 0, 0, 2);"));
+
+        // Normal state when mouse exits
+        btn.setOnMouseExited(e -> btn.setStyle(baseStyle));
+
+        // Pressed effect
+        btn.setOnMousePressed(e -> btn.setStyle(baseStyle +
+                "-fx-background-color: derive(" + color + ", -30%);" +
+                "-fx-translate-y: 1;" +
+                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 3, 0, 0, 1);"));
+
+        btn.setOnMouseReleased(e -> btn.setStyle(baseStyle));
+
+        return btn;
+    }
 
     private Board initializeBoard(int size) {
         Board b = new Board(size);
@@ -288,20 +354,17 @@ public class ScrabbleGame extends Application {
                 cell.setPrefSize(50, 50);
                 cell.setAlignment(Pos.TOP_CENTER);
 
-                Color bgColor = Color.BEIGE;
-                if (sq.getPremium() != null) {
-                    bgColor = switch (sq.getPremium()) {
-                        case "3." -> Color.RED;
-                        case "2." -> Color.PINK;
-                        case ".3" -> Color.DARKBLUE;
-                        case ".2" -> Color.LIGHTBLUE;
-                        default -> Color.BEIGE;
-                    };
-                }
+                Color bgColor = switch (sq.getOriginalPremium()) {
+                    case "3." -> sq.isPremiumActive() ? Color.RED : Color.BEIGE;
+                    case "2." -> sq.isPremiumActive() ? Color.PINK : Color.BEIGE;
+                    case ".3" -> sq.isPremiumActive() ? Color.DARKBLUE : Color.BEIGE;
+                    case ".2" -> sq.isPremiumActive() ? Color.LIGHTBLUE : Color.BEIGE;
+                    default -> Color.BEIGE;
+                };
                 cell.setBackground(new Background(new BackgroundFill(bgColor, new CornerRadii(10), Insets.EMPTY)));
 
                 if (sq.hasTile()) {
-                    Label tileLabel = createTileLabel(sq.getTile());
+                    StackPane tileLabel = createTileLabel(sq.getTile());
                     cell.getChildren().add(tileLabel);
                     if (placedTiles.containsKey(i + "," + j)) {
                         int finalI = i;
@@ -311,6 +374,9 @@ public class ScrabbleGame extends Application {
                             ClipboardContent content = new ClipboardContent();
                             content.putString(String.valueOf(sq.getTile()));
                             db.setContent(content);
+                            SnapshotParameters params = new SnapshotParameters();
+                            params.setFill(Color.TRANSPARENT);
+                            db.setDragView(cell.snapshot(params, null));
                             cell.setUserData(new int[]{finalI, finalJ});
                             event.consume();
                         });
@@ -323,15 +389,36 @@ public class ScrabbleGame extends Application {
         }
     }
 
-    private Label createTileLabel(char c) {
+    private StackPane createTileLabel(char c) {
         int value = ScrabbleTiles.letterValues.getOrDefault(Character.toLowerCase(c), 0);
-        Label label = new Label(Character.toUpperCase(c) + "\n" + value);
-        label.setFont(Font.font("Arial", 18));
-        label.setAlignment(Pos.CENTER);
-        label.setPrefSize(45, 45);
-        label.setStyle("-fx-border-color: black; -fx-border-width: 2; -fx-border-radius: 10; " +
-                "-fx-background-radius: 10; -fx-background-color: burlywood;");
-        return label;
+
+        // Create text elements with different positions
+        Text letterText = new Text(String.valueOf(Character.toUpperCase(c)));
+        letterText.setFont(Font.font("Arial", FontWeight.BOLD, 20));
+
+        Text valueText = new Text(String.valueOf(value));
+        valueText.setFont(Font.font("Arial", FontWeight.NORMAL, 12));
+
+        // Position elements using StackPane
+        StackPane tilePane = new StackPane();
+        tilePane.setStyle("-fx-background-color: burlywood; " +
+                "-fx-border-color: black; " +
+                "-fx-border-width: 2; " +
+                "-fx-border-radius: 10; " +
+                "-fx-background-radius: 10; " +
+                "-fx-cursor: hand;");
+        tilePane.setPrefSize(45, 45);
+
+        // Center the letter
+        StackPane.setAlignment(letterText, Pos.CENTER);
+
+        // Position value in bottom-right
+        StackPane.setAlignment(valueText, Pos.BOTTOM_RIGHT);
+        StackPane.setMargin(valueText, new Insets(0, 3, 3, 0)); // Add some margin
+
+        tilePane.getChildren().addAll(letterText, valueText);
+
+        return tilePane;
     }
 
     private void setupSquareDragDrop(StackPane cell, int row, int col) {
@@ -355,6 +442,7 @@ public class ScrabbleGame extends Application {
                     success = true;
                 }
             }
+            updateButtonStates();
             event.setDropCompleted(success);
             event.consume();
         });
@@ -363,13 +451,16 @@ public class ScrabbleGame extends Application {
     private void refreshTrayUI(List<Character> tray, HBox trayBox, boolean draggable) {
         trayBox.getChildren().clear();
         for (char c : tray) {
-            Label tileLabel = createTileLabel(c);
+            StackPane tileLabel = createTileLabel(c);
             if (draggable) {
                 tileLabel.setOnDragDetected(event -> {
                     Dragboard db = tileLabel.startDragAndDrop(TransferMode.MOVE);
                     ClipboardContent content = new ClipboardContent();
                     content.putString(String.valueOf(c));
                     db.setContent(content);
+                    SnapshotParameters params = new SnapshotParameters();
+                    params.setFill(Color.TRANSPARENT);
+                    db.setDragView(tileLabel.snapshot(params, null));
                     event.consume();
                 });
             } else {
@@ -392,6 +483,14 @@ public class ScrabbleGame extends Application {
             candidate.grid[r][c].setTile(placedTiles.get(key));
         }
         ScoreEvaluator.ScoreResult result = ScoreEvaluator.evaluateMove(board, candidate);
+        if (result.valid) {
+            for (String key : placedTiles.keySet()) {
+                String[] parts = key.split(",");
+                int r = Integer.parseInt(parts[0]);
+                int c = Integer.parseInt(parts[1]);
+                board.grid[r][c].usePremium();
+            }
+        }
         if (result.score < 0) {
             showAlert("Invalid Move", "Your move was not valid. Try again.");
             return;
@@ -422,16 +521,21 @@ public class ScrabbleGame extends Application {
     }
 
     private void handleShuffle() {
-        Collections.shuffle(humanTray);
-        refreshTrayUI(humanTray, humanTrayBox, true);
+        if (humanTray.size() == 7) { // Only allow shuffle when tray is full
+            Collections.shuffle(humanTray);
+            refreshTrayUI(humanTray, humanTrayBox, true);
+        }
     }
 
     private void handleReset() {
-        humanTray.clear();
-        humanTray.addAll(originalHumanTray);
-        placedTiles.clear();
-        buildBoardGrid();
-        refreshTrayUI(humanTray, humanTrayBox, true);
+        if (humanTray.size() + placedTiles.size() == 7) {
+            humanTray.clear();
+            humanTray.addAll(originalHumanTray);
+            placedTiles.clear();
+            buildBoardGrid();
+            refreshTrayUI(humanTray, humanTrayBox, true);
+            updateButtonStates();
+        }
     }
 
     private void handleResign() {
@@ -440,13 +544,20 @@ public class ScrabbleGame extends Application {
     }
 
     private void handleSkip() {
+        if (isFirstMove) {
+            showAlert("First Move Passed", "Computer will now play the first move from the center.");
+            isFirstMove = false;
+        }
+        // Return all placed tiles to human tray
+        for (String key : placedTiles.keySet()) {
+            char tile = placedTiles.get(key);
+            humanTray.add(tile);
+        }
         placedTiles.clear();
         buildBoardGrid();
         refreshTrayUI(humanTray, humanTrayBox, true);
         humanTurn = false;
-        if (isFirstMove) {
-            showAlert("First Move Passed", "Computer will now play the first move from the center.");
-        }
+        updateButtonStates();
         computerTurn();
     }
 
@@ -481,25 +592,39 @@ public class ScrabbleGame extends Application {
         } else {
             ScoreEvaluator.ScoreResult sr = ScoreEvaluator.evaluateMove(board, bestMove.resultBoard);
             int moveScore = sr.score;
-            if (bestMove.word.length() == computerTray.size()) {
-                moveScore += 50;
-            }
-            computerScore += moveScore;
-            computerScoreLabel.setText(String.valueOf(computerScore));
+
+            // Handle blank tile removal
             List<Character> used = new ArrayList<>();
             for (int i = 0; i < bestMove.word.length(); i++) {
                 char c = bestMove.word.charAt(i);
-                used.add(Character.toLowerCase(c));
+                char lowerChar = Character.toLowerCase(c);
+
+                if (computerTray.contains(lowerChar)) {
+                    used.add(lowerChar);
+                } else {
+                    // Check if blank tile was used
+                    if (computerTray.contains('*')) {
+                        used.add('*');
+                    } else {
+                        showAlert("Error", "Invalid tile usage detected!");
+                        return;
+                    }
+                }
             }
-            for (char c : used) {
-                computerTray.remove((Character) c);
-            }
+
+            // Remove used tiles (both letters and blanks)
+            computerTray.removeAll(used);
+
+            // Update rest of the computer turn logic
+            computerScore += moveScore;
+            computerScoreLabel.setText(String.valueOf(computerScore));
             board = bestMove.resultBoard;
             buildBoardGrid();
             drawTiles(computerTray, 7 - computerTray.size());
             refreshTrayUI(computerTray, computerTrayBox, false);
             showAlert("Computer Played", "Computer played \"" + bestMove.word + "\" for " + moveScore + " points.");
         }
+
         if (checkGameOver()) return;
         humanTurn = true;
     }
@@ -552,6 +677,7 @@ public class ScrabbleGame extends Application {
                 sb.append(c);
             }
         }
+        System.out.println(sb);
         return sb.toString();
     }
 

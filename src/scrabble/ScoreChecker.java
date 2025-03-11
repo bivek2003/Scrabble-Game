@@ -34,7 +34,7 @@ public class ScoreChecker {
         }
     }
 
-    private static void traverseTile(int size, Board result) {
+    public static void traverseTile(int size, Board result) {
         for (int i=0; i<size;i++){
             for (int j=0; j<size;j++){
                 if(result.grid[i][j].hasTile()){
