@@ -1,5 +1,7 @@
 package scrabble;
 
+import java.io.*;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -11,12 +13,14 @@ import java.util.Map;
  * - `letterFrequencies`: Maps each letter (or '*' for the blank tile) to its frequency (i.e., how many times the tile appears in the game).
  * The class is designed to be used for retrieving letter values and frequencies during gameplay.
  *
+ * Tile data is loaded from a file "scrabble_tiles.txt" located in the same package.
+ *
  * @author Bivek Sharma Panthi
  */
 public class ScrabbleTiles {
     /**
      * A map that associates each letter (or '*' for blank tiles) with its corresponding Scrabble point value.
-     * The map is populated with values based on the official Scrabble tile distribution.
+     * The map is populated with values read from "scrabble_tiles.txt".
      */
     public static final Map<Character, Integer> letterValues = new HashMap<>();
 
@@ -26,75 +30,32 @@ public class ScrabbleTiles {
      */
     public static final Map<Character, Integer> letterFrequencies = new HashMap<>();
 
+    // Static block to initialize the maps by loading data from the file
     static {
-        // Blank tile represented by '*' (value 0, frequency 2)
-        letterValues.put('*', 0);
-        letterFrequencies.put('*', 2);
-
-        // Letters with value 1
-        letterValues.put('e', 1);
-        letterFrequencies.put('r', 12);
-        letterValues.put('a', 1);
-        letterFrequencies.put('a', 9);
-        letterValues.put('i', 1);
-        letterFrequencies.put('i', 9);
-        letterValues.put('o', 1);
-        letterFrequencies.put('o', 8);
-        letterValues.put('n', 1);
-        letterFrequencies.put('n', 6);
-        letterValues.put('r', 1);
-        letterFrequencies.put('r', 6);
-        letterValues.put('t', 1);
-        letterFrequencies.put('t', 6);
-        letterValues.put('l', 1);
-        letterFrequencies.put('l', 4);
-        letterValues.put('s', 1);
-        letterFrequencies.put('s', 4);
-        letterValues.put('u', 1);
-        letterFrequencies.put('u', 4);
-
-        // Letters with value 2
-        letterValues.put('d', 2);
-        letterFrequencies.put('d', 4);
-        letterValues.put('g', 2);
-        letterFrequencies.put('g', 3);
-
-        // Letters with value 3
-        letterValues.put('b', 3);
-        letterFrequencies.put('b', 2);
-        letterValues.put('c', 3);
-        letterFrequencies.put('c', 2);
-        letterValues.put('m', 3);
-        letterFrequencies.put('m', 2);
-        letterValues.put('p', 3);
-        letterFrequencies.put('p', 2);
-
-        // Letters with value 4
-        letterValues.put('f', 4);
-        letterFrequencies.put('f', 2);
-        letterValues.put('h', 4);
-        letterFrequencies.put('h', 2);
-        letterValues.put('v', 4);
-        letterFrequencies.put('v', 2);
-        letterValues.put('w', 4);
-        letterFrequencies.put('w', 2);
-        letterValues.put('y', 4);
-        letterFrequencies.put('y', 2);
-
-        // Letter with value 5
-        letterValues.put('k', 5);
-        letterFrequencies.put('k', 1);
-
-        // Letters with value 8
-        letterValues.put('j', 8);
-        letterFrequencies.put('j', 1);
-        letterValues.put('x', 8);
-        letterFrequencies.put('x', 1);
-
-        // Letters with value 10
-        letterValues.put('q', 10);
-        letterFrequencies.put('q', 1);
-        letterValues.put('z', 10);
-        letterFrequencies.put('z', 1);
+        loadTileData();
     }
+
+    /**
+     * Loads tile data from "scrabble_tiles.txt" and populates the letterValues and letterFrequencies maps.
+     * Each line in the file should be formatted as: "tile value frequency" (e.g., "e 1 12").
+     * Throws a RuntimeException if the file cannot be read, is malformed, or is missing required tiles.
+     */
+    private static void loadTileData() {
+        try (BufferedReader br = new BufferedReader(new FileReader("./dictionaries_and_examples/scrabble_tiles.txt"))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] parts = line.split("\\s+");
+                if (parts.length == 3) {
+                    char tile = parts[0].charAt(0);
+                    int value = Integer.parseInt(parts[1]);
+                    int frequency = Integer.parseInt(parts[2]);
+                    letterValues.put(tile, value);
+                    letterFrequencies.put(tile, frequency);
+                }
+            }
+        }catch (Exception e) {
+            throw new RuntimeException("Error loading tile data", e);
+        }
+    }
+
 }

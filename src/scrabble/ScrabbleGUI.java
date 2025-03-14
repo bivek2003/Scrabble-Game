@@ -156,6 +156,8 @@ public class ScrabbleGUI extends Application {
      */
     private final Map<String, Character> placedTiles = new HashMap<>();
 
+    private Label tilesRemainingLabel;
+
     /**
      * A map that stores the placed tiles on the board with their coordinates (e.g., "A1") as keys
      * and the corresponding tile characters as values.
@@ -219,6 +221,8 @@ public class ScrabbleGUI extends Application {
             rightBox.setPadding(new Insets(10));
             rightBox.setAlignment(Pos.TOP_CENTER);
 
+            tilesRemainingLabel = new Label("Tiles Remaining: " + tileBag.getRemainingTiles());
+            tilesRemainingLabel.setFont(Font.font("Arial", 16));
             Label humanTrayTitle = new Label("Human Tray");
             humanTrayTitle.setFont(Font.font("Arial", 20));
             humanTrayTitle.setStyle("-fx-font-weight: bold;");
@@ -319,7 +323,7 @@ public class ScrabbleGUI extends Application {
             refreshTrayUI(computerTray, computerTrayBox, false);
 
             rightBox.getChildren().addAll(
-                    humanRow, computerRow,
+                    tilesRemainingLabel, humanRow, computerRow,
                     compTrayLabel, computerTrayBox,
                     humanTrayTitle, humanTrayBox,
                     buttonBox
@@ -373,6 +377,9 @@ public class ScrabbleGUI extends Application {
         return b;
     }
 
+    private void updateTilesRemainingLabel() {
+        tilesRemainingLabel.setText("Tiles Remaining: " + tileBag.getRemainingTiles());
+    }
     /**
      * Builds the visual representation of the Scrabble board grid, creating a `StackPane` for each
      * square on the board. The method adds the necessary UI elements for each square on the board,
@@ -564,6 +571,7 @@ public class ScrabbleGUI extends Application {
             humanTray.remove((Character) used);
         }
         drawTiles(humanTray, 7 - humanTray.size());
+        updateTilesRemainingLabel();
         placedTiles.clear();
         buildBoardGrid();
         refreshTrayUI(humanTray, humanTrayBox, true);
@@ -671,6 +679,7 @@ public class ScrabbleGUI extends Application {
                 humanTray.remove((Character) letter);
                 tileBag.returnTile(letter);
                 if (!tileBag.isEmpty()) humanTray.add(tileBag.drawTile());
+                updateTilesRemainingLabel();
                 refreshTrayUI(humanTray, humanTrayBox, true);
                 humanTurn = false;
                 updateButtonStates();
@@ -707,6 +716,7 @@ public class ScrabbleGUI extends Application {
             candidateBoard = copyBoard(board);
             buildBoardGrid();
             drawTiles(computerTray, 7 - computerTray.size());
+            updateTilesRemainingLabel();
             refreshTrayUI(computerTray, computerTrayBox, false);
             showAlert("Computer Played", "Computer played \"" + bestMove.word + "\" for " + moveScore + " points.");
         }

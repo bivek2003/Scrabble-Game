@@ -28,6 +28,7 @@ public class TileBag {
                 tiles.add(c);
             }
         }
+        System.out.println("Total tiles initialized: " + tiles.size());
         // Shuffle
         Collections.shuffle(tiles);
     }
@@ -63,5 +64,14 @@ public class TileBag {
     public void returnTile(char c) {
         tiles.add(c);
         Collections.shuffle(tiles);
+    }
+
+    /**
+     * Returns the number of tiles remaining in the bag.
+     *
+     * @return the number of tiles left in the bag.
+     */
+    public int getRemainingTiles() {
+        return tiles.size();
     }
 }

@@ -3,11 +3,17 @@ Scrabble Game Project
 
 A JavaFX-based implementation of the classic Scrabble board game where two to four players earn points by arranging tiles, each marked with a single letter, on a 15x15 grid board. The tiles need to create words that read horizontally from left to right or vertically downward, intersecting like a crossword, and must be valid according to a standard dictionary. For this assignment, you’ll develop a two-player version pitting a human player against a computer opponent. The game will use a dictionary sourced from a file containing a list of permissible words, and your program must be adaptable to work with any dictionary file provided.
 
-**Game Rules**
+Use of Standard Data Structures and Algorithms
+===
+
+This Scrabble game implementation leverages well-known data structures and algorithms to optimize gameplay performance. A Trie (prefix tree) is used for efficient dictionary lookups, allowing quick validation of words and prefixes. HashMaps provide fast retrieval of letter values and tile frequencies, ensuring efficient scoring calculations. The computer opponent utilizes a priority-based search algorithm to determine the best possible word placement by evaluating potential moves and maximizing the score based on board conditions. These optimizations enhance the game's speed, accuracy, and responsiveness, ensuring a smooth and competitive playing experience.
+
+Game Rules
+===
 
 * The rules of the game is adapted from https://www.hasbro.com/common/instruct/Scrabble_%282003%29.pdf
 
-**Setup**
+#### Setup
 
 * The game begins with an empty 15x15 board.
 * Each player (human and computer) draws 7 tiles from the Tile Bag to form their initial tray.
@@ -30,7 +36,7 @@ GamePlay
 * * Be at least two letters long
 * * Cover the center square (7,7), which is a Double Word Score square.
 * Validity: All words formed (the main word and any intersecting words) must be present in the provided dictionary file. Words are case-insensitive (e.g., "CAT" and "cat" are equivalent).
-* Blanks: Blank tiles ('*') can substitute for any letter but score 0 points.
+* Blanks: Blank tiles ('*') can substitute for any uppercase letter but score 0 points.
 
 3. Scoring:
 * Tile Points: Each letter tile has a point value (see above). Blank tiles score 0
@@ -69,7 +75,6 @@ Known Bugs
 Features to Be Implemented
 ===
 * Adding Sound to the Game: Introduce audio effects to enhance the player experience, such as sounds for tile placement, valid word submission, invalid move attempts, and game end conditions.
-* Adding Tiles Remaining to the Game: Display the number of tiles remaining in the board.
 
 How to Run the Game
 ===
