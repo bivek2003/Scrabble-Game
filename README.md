@@ -88,7 +88,7 @@ The Scrabble game implementation includes three separate JAR files, each serving
 * Replace <dictionaryfilename> with the path to the dictionary text file.
 
 3. maingame.jar: The main GUI version of the Scrabble game.
-* Command: `java -jar maingame.jar`
+* Command: `java -jar scrabble.jar`
 * If the JAR does not run via the command line (e.g., due to JavaFX dependencies or misconfiguration), run it via the main method in the ScrabbleGUI class:
 * * Open the project in an IDE, locate the ScrabbleGUI class, and execute its main method directly.
 
